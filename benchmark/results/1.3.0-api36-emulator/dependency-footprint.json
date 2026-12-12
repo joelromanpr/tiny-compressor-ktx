@@ -1,0 +1,24 @@
+{
+  "revision": "fa61cbc4ebe02d2c4b9122e7f04b61b689eb8ca5",
+  "libraryVersion": "1.3.0",
+  "measurementKind": "unshrunk-dependency-only-apk",
+  "aar": "lib/build/outputs/aar/lib-release.aar",
+  "aarBytes": 99103,
+  "classesJarBytes": 105752,
+  "uncompressedClassBytes": 244910,
+  "packagedNativeLibraries": [],
+  "apk": "footprint/build/outputs/apk/withCompressor/release/footprint-withCompressor-release-unsigned.apk",
+  "apkBytes": 3271957,
+  "notes": [
+    "AAR sizes exclude transitive dependencies.",
+    "APK bytes describe the whole supplied app, not an incremental cost by themselves.",
+    "APK size is not installed size or Play download size.",
+    "A delta is meaningful only with identical app sources, assets, shrinker settings, toolchain, and build variant except library integration.",
+    "The two minimal-app release flavors share Activity source, assets, application ID, SDK settings, and build options; only withCompressor declares the library dependency.",
+    "The delta includes transitive dependencies without shrinking. Existing apps may already share them; this is not the cost after R8 optimization."
+  ],
+  "baselineApk": "footprint/build/outputs/apk/baseline/release/footprint-baseline-release-unsigned.apk",
+  "baselineApkBytes": 2036413,
+  "apkDeltaBytes": 1235544,
+  "shrinkingEnabled": false
+}

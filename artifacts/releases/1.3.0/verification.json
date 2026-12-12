@@ -1,0 +1,184 @@
+{
+  "verifiedAtUtc": "2026-12-12T22:28:45.425094+00:00",
+  "coordinates": "io.github.joelromanpr:tiny-compressor-ktx:1.3.0",
+  "tag": "v1.3.0",
+  "tagObject": "56797adb6a8b96da2e8dc9ef9bbc4c2c648eeb15",
+  "sourceCommit": "fa61cbc4ebe02d2c4b9122e7f04b61b689eb8ca5",
+  "publishingWorkflow": {
+    "url": "https://github.com/joelromanpr/tiny-compressor-ktx/actions/runs/49033204033",
+    "head": "fa61cbc4ebe02d2c4b9122e7f04b61b689eb8ca5",
+    "ref": "v1.3.0",
+    "event": "push",
+    "deviceTests": {
+      "28": {
+        "lib": 23,
+        "demo": 12
+      },
+      "30": {
+        "lib": 23,
+        "demo": 12
+      },
+      "36": {
+        "lib": 23,
+        "demo": 12
+      }
+    },
+    "unitTests": {
+      "testDebugUnitTest": 32,
+      "testReleaseUnitTest": 32
+    },
+    "uniqueJvmTests": 32,
+    "conclusion": "success"
+  },
+  "central": {
+    "files": [
+      {
+        "name": "tiny-compressor-ktx-1.3.0.pom",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0.pom",
+        "bytes": 2480,
+        "sha256": "fa2871a25a05bba21277ef1032d6f2172cdceb2f9bd4bbc45eeb4d75dba71df9"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0.aar",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0.aar",
+        "bytes": 99103,
+        "sha256": "dcb379130e98201ea7db1ad50e4ddb5c985ccce2ddc4fcd758ce54b1fa5abf63"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0-sources.jar",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0-sources.jar",
+        "bytes": 19015,
+        "sha256": "0bf161026f051f342d4449dd7e1358ac6bd766d412ad5b3ce7b00d9892fc6104"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0-javadoc.jar",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0-javadoc.jar",
+        "bytes": 345042,
+        "sha256": "30ae9cb937fa9f58936a3cf5d3b702d7f8548dc5374de0b70bc7612b8991103b"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0.module",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0.module",
+        "bytes": 4665,
+        "sha256": "0cabedbf16417e60e9f8d22e989d4eaecf413e3b0b4a7356cc4187ec85b112fc"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0.pom.asc",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0.pom.asc",
+        "bytes": 831,
+        "sha256": "a212ea75d90c2d4e4b0f40857dd0e1cc3633a4ba7238f25adef7e8aa7e877c44"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0.aar.asc",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0.aar.asc",
+        "bytes": 831,
+        "sha256": "0a6f5d1efb06f654f55247b9d7b8ffe1199e9d161ff9bef4571b2e584ecbb328"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0-sources.jar.asc",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0-sources.jar.asc",
+        "bytes": 831,
+        "sha256": "74045a42f06095c3110eb8ac87341329d9940216a0d3e23f635b7aefb173a8aa"
+      },
+      {
+        "name": "tiny-compressor-ktx-1.3.0-javadoc.jar.asc",
+        "url": "https://repo.maven.apache.org/maven2/io/github/joelromanpr/tiny-compressor-ktx/1.3.0/tiny-compressor-ktx-1.3.0-javadoc.jar.asc",
+        "bytes": 831,
+        "sha256": "e0cbb0f747e3263f9d7d4035f1a062a75bd6f976bf03b3d05240e5dde68d3371"
+      }
+    ],
+    "signaturesVerified": [
+      "tiny-compressor-ktx-1.3.0.pom",
+      "tiny-compressor-ktx-1.3.0.aar",
+      "tiny-compressor-ktx-1.3.0-sources.jar",
+      "tiny-compressor-ktx-1.3.0-javadoc.jar"
+    ],
+    "signerFingerprint": "E48E254B084EB08E1A8BF650A2AEFBFCB3EBB652",
+    "minSdk": 28,
+    "dependencies": [
+      {
+        "groupId": "org.jetbrains.kotlinx",
+        "artifactId": "kotlinx-coroutines-core",
+        "version": "1.9.0",
+        "scope": "compile"
+      },
+      {
+        "groupId": "org.jetbrains.kotlin",
+        "artifactId": "kotlin-stdlib",
+        "version": "2.0.21",
+        "scope": "compile"
+      },
+      {
+        "groupId": "androidx.annotation",
+        "artifactId": "annotation",
+        "version": "1.8.0",
+        "scope": "runtime"
+      },
+      {
+        "groupId": "androidx.exifinterface",
+        "artifactId": "exifinterface",
+        "version": "1.3.7",
+        "scope": "runtime"
+      }
+    ],
+    "sourceFilesMatchingTag": 13,
+    "metadataChecksumsMatched": [
+      "tiny-compressor-ktx-1.3.0-javadoc.jar",
+      "tiny-compressor-ktx-1.3.0-sources.jar",
+      "tiny-compressor-ktx-1.3.0.aar"
+    ],
+    "matchesLocalReleaseAar": true
+  },
+  "consumer": {
+    "isolatedPublishedConsumerBuild": "passed",
+    "minSdk": 28,
+    "compileSdk": 36,
+    "gradle": "8.14",
+    "agp": "8.13.1",
+    "kotlin": "2.0.21",
+    "transitiveCoroutines": "1.9.0",
+    "resolvedAarMatchesCentral": true,
+    "compiledLegacyAndConstrainedBatchCalls": true
+  },
+  "binaryApi": {
+    "scope": "Public and protected JVM descriptors including Kotlin defaults, excluding compiler accessors, bridges and non-public classes.",
+    "publicClasses": 22,
+    "publishedDescriptors": 223,
+    "retainedFrom1_2_1": 219,
+    "removedFrom1_2_1": 0
+  },
+  "githubRelease": {
+    "url": "https://github.com/joelromanpr/tiny-compressor-ktx/releases/tag/v1.3.0",
+    "publishedAt": "2026-12-12T22:27:49Z",
+    "assets": [
+      {
+        "name": "SHA256SUMS",
+        "url": "https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.3.0/SHA256SUMS",
+        "bytes": 91,
+        "sha256": "4d5b80aeebb3e56927ffe00d53034e1c14858c53b3707ef7a41eee6838855843"
+      },
+      {
+        "name": "tiny-compressor-demo.apk",
+        "url": "https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.3.0/tiny-compressor-demo.apk",
+        "bytes": 33587028,
+        "sha256": "a72a9f194b62eff04e497262caa2d2edb1c442baea1d2247280cb0ae8562938f"
+      }
+    ],
+    "apkChecksumMatches": true,
+    "applicationId": "com.joelromanpr.tinycompressor.demo",
+    "versionName": "1.3.0",
+    "minSdk": 28,
+    "debugSignatureVerified": true
+  },
+  "measurements": {
+    "report": "benchmark/results/1.3.0-api36-emulator/summary.md",
+    "commit": "fa61cbc4ebe02d2c4b9122e7f04b61b689eb8ca5",
+    "api": 36,
+    "emulator": true,
+    "cases": 18,
+    "cappedCases": 6,
+    "targetBytes": 100000,
+    "targetsMet": 6,
+    "aarMatchesMeasuredBuild": true
+  }
+}

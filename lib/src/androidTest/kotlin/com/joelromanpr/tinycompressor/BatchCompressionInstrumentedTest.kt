@@ -27,6 +27,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayOutputStream
+import java.io.IOException
+import kotlin.random.Random
 
 @RunWith(AndroidJUnit4::class)
 public class BatchCompressionInstrumentedTest {
@@ -86,9 +88,67 @@ public class BatchCompressionInstrumentedTest {
             }
         }
 
-    private fun jpegBytes(): ByteArray {
-        val bitmap = Bitmap.createBitmap(80, 40, Bitmap.Config.ARGB_8888)
+    @Test
+    public fun batchEnforcesQualityAndDimensionsWithoutStoppingOtherImages(): Unit =
+        runBlocking {
+            val noisy = Source.Bytes(jpegBytes(noisy = true))
+            val reference = ImageCompressor.compressToByteArray(context, noisy, Options(quality = 85, keepExif = false))
+            val limit = reference.size - 1L
+            val results =
+                ImageCompressor.compressBatch(
+                    context,
+                    listOf(noisy, Source.Bytes(jpegBytes(width = 79)), Source.Bytes(jpegBytes())),
+                    options = Options.forUpload(maxBytes = limit, quality = 85),
+                    constraints = CompressionConstraints(minQuality = 85, minWidth = 80, minHeight = 40),
+                    concurrency = 2,
+                )
+            try {
+                assertEquals(listOf(0, 1, 2), results.map { it.index })
+                assertTrue((results[0] as BatchItemResult.Failure).error is IOException)
+                assertTrue((results[1] as BatchItemResult.Failure).error is IOException)
+                val result = (results[2] as BatchItemResult.Success).result
+                assertEquals(85, result.appliedQuality)
+                assertEquals(80, result.width)
+                assertEquals(40, result.height)
+                assertEquals(result.file.length(), result.outputBytes)
+                assertTrue(result.outputBytes <= limit)
+            } finally {
+                results.filterIsInstance<BatchItemResult.Success>().forEach { it.result.file.delete() }
+            }
+        }
+
+    @Test
+    public fun constrainedFlowCountsFailuresAndAppliesQualityOnlyToLossyFormats(): Unit =
+        runBlocking {
+            val png = Source.Uri(Uri.parse("content://com.joelromanpr.tinycompressor.test.result-image/unknown"))
+            val progress =
+                ImageCompressor
+                    .compressBatchAsFlow(
+                        context,
+                        listOf(Source.Bytes(jpegBytes()), png),
+                        constraints = CompressionConstraints(minQuality = 90),
+                    ).toList()
+            try {
+                assertEquals(listOf(1, 2), progress.map { it.completed })
+                assertTrue(progress.all { it.total == 2 })
+                assertTrue((progress[0].item as BatchItemResult.Failure).error is IllegalArgumentException)
+                assertEquals(CompressFormat.PNG, (progress[1].item as BatchItemResult.Success).result.format)
+            } finally {
+                progress.map { it.item }.filterIsInstance<BatchItemResult.Success>().forEach { it.result.file.delete() }
+            }
+        }
+
+    private fun jpegBytes(
+        width: Int = 80,
+        noisy: Boolean = false,
+    ): ByteArray {
+        val bitmap = Bitmap.createBitmap(width, 40, Bitmap.Config.ARGB_8888)
         try {
+            if (noisy) {
+                val random = Random(19)
+                val pixels = IntArray(width * 40) { random.nextInt() or (0xff shl 24) }
+                bitmap.setPixels(pixels, 0, width, 0, 0, width, 40)
+            }
             return ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }.toByteArray()
         } finally {
             bitmap.recycle()

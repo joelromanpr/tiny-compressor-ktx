@@ -23,11 +23,28 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
+import androidx.exifinterface.media.ExifInterface
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Test-only provider whose images stay readable even when size metadata is unavailable. */
 public class ResultImageProvider : ContentProvider() {
+    private val jpegOpens = AtomicInteger()
+    private val jpegBytes: ByteArray by lazy {
+        val file = File.createTempFile("result-exif-", ".jpg", requireNotNull(context).cacheDir)
+        try {
+            file.writeBytes(noisyImage())
+            ExifInterface(file).apply {
+                setAttribute(ExifInterface.TAG_MAKE, "Test Camera")
+                saveAttributes()
+            }
+            file.readBytes()
+        } finally {
+            file.delete()
+        }
+    }
+
     private val imageBytes: ByteArray by lazy {
         val bitmap = Bitmap.createBitmap(80, 40, Bitmap.Config.ARGB_8888)
         try {
@@ -39,7 +56,7 @@ public class ResultImageProvider : ContentProvider() {
 
     override fun onCreate(): Boolean = true
 
-    override fun getType(uri: Uri): String = "image/png"
+    override fun getType(uri: Uri): String = if (uri.lastPathSegment == "exif") "image/jpeg" else "image/png"
 
     override fun query(
         uri: Uri,
@@ -49,6 +66,9 @@ public class ResultImageProvider : ContentProvider() {
         sortOrder: String?,
     ): Cursor {
         if (uri.lastPathSegment == "rejected") throw UnsupportedOperationException("Size queries are unavailable")
+        if (uri.lastPathSegment == "exif" && projection?.singleOrNull() == "opens") {
+            return MatrixCursor(arrayOf("opens")).apply { addRow(arrayOf(jpegOpens.get())) }
+        }
         return MatrixCursor(arrayOf(OpenableColumns.SIZE)).apply {
             addRow(arrayOf(if (uri.lastPathSegment == "known") imageBytes.size.toLong() else null))
         }
@@ -58,9 +78,11 @@ public class ResultImageProvider : ContentProvider() {
         uri: Uri,
         mode: String,
     ): ParcelFileDescriptor {
-        val file = File.createTempFile("result-source-", ".png", requireNotNull(context).cacheDir)
+        val jpeg = uri.lastPathSegment == "exif"
+        val file = File.createTempFile("result-source-", if (jpeg) ".jpg" else ".png", requireNotNull(context).cacheDir)
         try {
-            file.writeBytes(imageBytes)
+            file.writeBytes(if (jpeg) jpegBytes else imageBytes)
+            if (jpeg) jpegOpens.incrementAndGet()
             return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
         } finally {
             // The open descriptor remains readable after its directory entry is removed.

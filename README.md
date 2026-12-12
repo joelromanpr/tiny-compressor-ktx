@@ -94,7 +94,7 @@ val result = ImageCompressor.compressWithResult(
 )
 ```
 
-These floors apply to the oriented output. A small input is not enlarged to satisfy them; an unsatisfiable target fails. Quality values are codec parameters, not percentages of visual quality. PNG ignores quality. The constrained path searches quality within the requested bounds before reducing dimensions; calls without constraints, including batch calls, retain the existing targeting strategy. See [size-target behavior and limits](docs/size-targets.md).
+These floors apply to the oriented output. The compressor never enlarges a small input to meet a floor. Quality values are encoder settings. PNG ignores quality. With constraints, the compressor searches the requested quality range before reducing dimensions. Calls without constraints keep their existing targeting strategy. See [size-target behavior and limits](docs/size-targets.md).
 
 ## Compress several images
 
@@ -118,6 +118,20 @@ for (item in items) {
 ```
 
 The returned list follows input order. For results as they finish, collect `compressBatchAsFlow`; each `BatchProgress` contains `completed`, `total`, and the `item` with its zero-based input index. Counts include failures. An empty batch emits no events.
+
+Starting in 1.3.0, both batch APIs accept `constraints`. For example, a gallery can require at least 480 pixels on each side and a minimum JPEG quality of 65. Each photo gets its own 500,000-byte budget. A thumbnail that falls below the minimum returns a failure at its input index while the remaining photos continue.
+
+```kotlin
+import com.joelromanpr.tinycompressor.CompressionConstraints
+
+val items = ImageCompressor.compressBatch(
+    context,
+    sources = pickedImages.map { Source.Uri(it) },
+    options = Options.forUpload(maxBytes = 500_000),
+    constraints = CompressionConstraints(minWidth = 480, minHeight = 480, minQuality = 65),
+    concurrency = 2,
+)
+```
 
 Keep sources valid and unchanged until work finishes. A single `Destination.File` is rejected for multiple inputs. Cancellation and fatal errors abort the batch rather than becoming item failures. Generated cache files not delivered to the caller are cleaned up; files already emitted by the flow remain the caller's responsibility. The suspending list call cleans generated outputs if it cannot return the complete list. Explicit caller-owned destination files are never deleted on cancellation.
 
@@ -146,7 +160,7 @@ Cache extensions match the resolved format. For `Destination.File`, use a matchi
 
 The [benchmark methodology](benchmark/README.md) explains timing, memory, visual-error metrics, and footprint measurements. Recorded 1.2.0 baseline: [compression table](benchmark/results/1.2.0-api36-emulator/summary.md), [raw samples](benchmark/results/1.2.0-api36-emulator/results.json), and [dependency footprint](benchmark/results/1.2.0-api36-emulator/dependency-footprint.json). The [1.1.0 baseline](benchmark/results/1.1.0-api36-emulator/README.md) is retained separately.
 
-These measurements were recorded for 1.2.0. The [1.2.1 publication record](artifacts/releases/1.2.1/verification.json) verifies that the current library AAR is byte-identical to that measured build.
+The measurements cover 1.2.0 and its [byte-identical 1.2.1 library](artifacts/releases/1.2.1/verification.json). Version 1.3.0 changes how the encoder buffers and checks output sizes. Its performance has not been benchmarked here.
 
 The recorded runs use an emulator; timings do not establish physical-device performance. PSNR is compared at each output's dimensions and does not count detail lost by downscaling. Sampled process PSS is not a guaranteed peak or per-operation allocation count. The footprint comparison disables shrinking and includes transitive dependencies; it does not predict R8, installed size, or Play download size.
 

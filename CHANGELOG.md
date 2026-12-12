@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0 — 2026-12-12
+
+- Apply minimum quality and dimensions to each image in `compressBatch` and `compressBatchAsFlow` with `CompressionConstraints`. Existing signatures and defaults remain available.
+- Stop the whole batch when compression throws a cancellation exception. Previously, the list could return early with missing images.
+- Reuse one buffer during size targeting, skip disk writes for oversized candidates, and read source JPEG metadata at most once per image. The byte limit still includes copied EXIF.
+- Check mirrored EXIF corner positions and partial WebP transparency in the Android device suite.
+
 ## 1.2.1 — 2026-11-12
 
 - Make upload-recipe cleanup safe when cancellation, completion observers, and reconciliation remove the same directory concurrently.

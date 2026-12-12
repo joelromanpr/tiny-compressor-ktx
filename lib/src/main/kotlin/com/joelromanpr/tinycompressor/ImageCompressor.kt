@@ -33,6 +33,7 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 import java.nio.ByteBuffer
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
@@ -118,6 +119,38 @@ public object ImageCompressor {
     ): Flow<BatchProgress> =
         batchCompressionFlow(sources, options.destination, concurrency) { source ->
             compressWithResult(context, source, options)
+        }
+
+    /**
+     * Applies [constraints] and [Options.maxBytes] independently to every input.
+     *
+     * An image that cannot meet the limits produces a [BatchItemResult.Failure] at its input
+     * index. The other images continue with at most [concurrency] workers. Cancellation aborts
+     * the batch and removes generated cache files as in the unconstrained overload.
+     */
+    public suspend fun compressBatch(
+        context: Context,
+        sources: List<Source>,
+        options: Options = Options(),
+        constraints: CompressionConstraints,
+        concurrency: Int = 1,
+    ): List<BatchItemResult> =
+        collectBatchResults(compressBatchAsFlow(context, sources, options, constraints, concurrency), options.destination)
+
+    /**
+     * Emits results in completion order while applying [constraints] to each image independently.
+     * Images that cannot meet the limits count toward progress as [BatchItemResult.Failure].
+     * The collector owns each emitted cache file, including when it stops collecting early.
+     */
+    public fun compressBatchAsFlow(
+        context: Context,
+        sources: List<Source>,
+        options: Options = Options(),
+        constraints: CompressionConstraints,
+        concurrency: Int = 1,
+    ): Flow<BatchProgress> =
+        batchCompressionFlow(sources, options.destination, concurrency) { source ->
+            compressWithResult(context, source, options, constraints)
         }
 
     /**
@@ -467,7 +500,6 @@ public object ImageCompressor {
         progress: ProgressEmitter?,
         constraints: CompressionConstraints? = null,
     ): EncodedImage {
-        val androidFormat = format.toAndroid(options.quality.coerceIn(0, 100))
         if (constraints != null) {
             require(!format.isLossy() || constraints.minQuality <= options.quality.coerceIn(0, 100)) {
                 "minQuality must not exceed the requested quality"
@@ -475,21 +507,21 @@ public object ImageCompressor {
             if (bitmap.width < constraints.minWidth || bitmap.height < constraints.minHeight) {
                 throw IOException("Image is smaller than the minimum ${constraints.minWidth}x${constraints.minHeight} dimensions")
             }
-            if (options.maxBytes != null) {
-                return encodeWithConstraints(context, source, bitmap, options, format, stagingFile, progress, constraints)
-            }
         }
-        progress?.emit(Step.Encoding, 70)
         currentCoroutineContext().ensureActive()
 
         if (options.maxBytes == null) {
+            progress?.emit(Step.Encoding, 70)
+            val androidFormat = format.toAndroid(options.quality.coerceIn(0, 100))
             if (stagingFile != null) {
                 BufferedOutputStream(FileOutputStream(stagingFile)).use { output ->
                     if (!bitmap.compress(androidFormat, options.quality.coerceIn(0, 100), output)) {
                         throw IOException("Bitmap encoder failed")
                     }
                 }
-                if (options.keepExif && format == CompressFormat.JPEG) copyExif(context, source, stagingFile)
+                if (options.keepExif && format == CompressFormat.JPEG) {
+                    readExif(context, source)?.let { writeExif(it, stagingFile) }
+                }
                 currentCoroutineContext().ensureActive()
                 return EncodedImage(null, bitmap.width, bitmap.height, options.quality.takeIf { format.isLossy() }?.coerceIn(0, 100))
             }
@@ -507,6 +539,10 @@ public object ImageCompressor {
         }
 
         val maxBytes = options.maxBytes
+        val probe = SizeProbe(context, source, options.keepExif, format, stagingFile, maxBytes)
+        if (constraints != null) {
+            return encodeWithConstraints(bitmap, options, format, probe, progress, constraints)
+        }
         var quality = options.quality.coerceIn(0, 100)
         var current = bitmap
         var scale = 1.0
@@ -514,22 +550,8 @@ public object ImageCompressor {
             repeat(128) { iteration ->
                 currentCoroutineContext().ensureActive()
                 progress?.emit(Step.Encoding, 70 + min(iteration, 20))
-                val output = ByteArrayOutputStream()
-                if (!current.compress(format.toAndroid(quality), quality, output)) {
-                    throw IOException("Bitmap encoder failed")
-                }
-                var outputSize = output.size().toLong()
-                if (outputSize <= maxBytes) {
-                    if (stagingFile == null) {
-                        return EncodedImage(output.toByteArray(), current.width, current.height, quality.takeIf { format.isLossy() })
-                    }
-                    BufferedOutputStream(FileOutputStream(stagingFile)).use { output.writeTo(it) }
-                    if (options.keepExif && format == CompressFormat.JPEG) copyExif(context, source, stagingFile)
-                    outputSize = stagingFile.length()
-                    if (outputSize <= maxBytes) {
-                        return EncodedImage(null, current.width, current.height, quality.takeIf { format.isLossy() })
-                    }
-                }
+                val outputSize = probe.measure(current, quality)
+                if (outputSize <= maxBytes) return probe.finish(current, quality)
 
                 if (format.isLossy() && quality > 30) {
                     quality = max(30, (quality * 0.8).roundToInt())
@@ -555,13 +577,72 @@ public object ImageCompressor {
         }
     }
 
-    private suspend fun encodeWithConstraints(
+    /**
+     * Reuse one buffer per image. Count all encoder output for the next scale estimate, but
+     * stop buffering as soon as a candidate exceeds the budget. Only JPEG metadata requires
+     * staging a candidate before the quality search has selected its final result.
+     */
+    private class SizeProbe(
         context: Context,
         source: Source,
+        retainMetadata: Boolean,
+        private val format: CompressFormat,
+        private val stagingFile: File?,
+        private val limit: Long,
+    ) : OutputStream() {
+        private val buffer = ByteArrayOutputStream()
+        private var count = 0L
+        private val keepExif = retainMetadata && format == CompressFormat.JPEG
+        private val exif by lazy(LazyThreadSafetyMode.NONE) { readExif(context, source) }
+
+        override fun write(value: Int) {
+            count++
+            if (count <= limit) buffer.write(value)
+        }
+
+        override fun write(
+            bytes: ByteArray,
+            offset: Int,
+            length: Int,
+        ) {
+            count += length
+            if (count <= limit) buffer.write(bytes, offset, length)
+        }
+
+        suspend fun measure(
+            bitmap: Bitmap,
+            quality: Int,
+        ): Long {
+            currentCoroutineContext().ensureActive()
+            count = 0
+            buffer.reset()
+            if (!bitmap.compress(format.toAndroid(quality), quality, this)) throw IOException("Bitmap encoder failed")
+            currentCoroutineContext().ensureActive()
+            if (count > limit || !keepExif) return count
+            val file = requireNotNull(stagingFile)
+            FileOutputStream(file).use { buffer.writeTo(it) }
+            exif?.let { writeExif(it, file) }
+            return file.length()
+        }
+
+        fun finish(
+            bitmap: Bitmap,
+            quality: Int,
+        ): EncodedImage {
+            if (stagingFile != null && !keepExif) {
+                FileOutputStream(stagingFile).use { buffer.writeTo(it) }
+            }
+            if (stagingFile != null && stagingFile.length() > limit) throw IOException("Encoded image exceeds $limit bytes")
+            val bytes = if (stagingFile == null) buffer.toByteArray() else null
+            return EncodedImage(bytes, bitmap.width, bitmap.height, quality.takeIf { format.isLossy() })
+        }
+    }
+
+    private suspend fun encodeWithConstraints(
         bitmap: Bitmap,
         options: Options,
         format: CompressFormat,
-        stagingFile: File?,
+        probe: SizeProbe,
         progress: ProgressEmitter?,
         constraints: CompressionConstraints,
     ): EncodedImage {
@@ -571,48 +652,31 @@ public object ImageCompressor {
         var current = bitmap
         var scale = 1.0
 
-        suspend fun attempt(quality: Int): Pair<EncodedImage, Long> {
-            currentCoroutineContext().ensureActive()
-            val output = ByteArrayOutputStream()
-            if (!current.compress(format.toAndroid(quality), quality, output)) throw IOException("Bitmap encoder failed")
-            val bytes =
-                if (stagingFile == null) {
-                    output.toByteArray()
-                } else {
-                    BufferedOutputStream(FileOutputStream(stagingFile)).use { output.writeTo(it) }
-                    if (options.keepExif && format == CompressFormat.JPEG) copyExif(context, source, stagingFile)
-                    null
-                }
-            currentCoroutineContext().ensureActive()
-            return EncodedImage(bytes, current.width, current.height, quality.takeIf { format.isLossy() }) to
-                (bytes?.size?.toLong() ?: requireNotNull(stagingFile).length())
-        }
-
         try {
             repeat(32) { iteration ->
                 progress?.emit(Step.Encoding, 70 + min(iteration, 20))
-                val requested = attempt(ceiling)
-                if (requested.second <= limit) return requested.first
-                var smallestBytes = requested.second
+                var smallestBytes = probe.measure(current, ceiling)
+                if (smallestBytes <= limit) return probe.finish(current, ceiling)
                 if (format.isLossy() && constraints.minQuality < ceiling) {
                     var low = constraints.minQuality
                     var high = ceiling - 1
                     var bestQuality: Int? = null
+                    var lastQuality = ceiling
                     while (low <= high) {
                         val quality = low + (high - low) / 2
-                        val candidate = attempt(quality)
-                        smallestBytes = min(smallestBytes, candidate.second)
-                        if (candidate.second <= limit) {
+                        val size = probe.measure(current, quality)
+                        lastQuality = quality
+                        smallestBytes = min(smallestBytes, size)
+                        if (size <= limit) {
                             bestQuality = quality
                             low = quality + 1
                         } else {
                             high = quality - 1
                         }
                     }
-                    if (bestQuality != null) {
-                        // Later probes may overwrite the staging file. Restore and check the selected result.
-                        val selected = attempt(bestQuality)
-                        if (selected.second <= limit) return selected.first
+                    // A later unsuccessful probe may have overwritten the selected candidate.
+                    if (bestQuality != null && (lastQuality == bestQuality || probe.measure(current, bestQuality) <= limit)) {
+                        return probe.finish(current, bestQuality)
                     }
                 }
                 val nextScale = max(minimumScale, scale * sqrt(limit.toDouble() / smallestBytes).coerceIn(0.5, 0.9))
@@ -632,27 +696,25 @@ public object ImageCompressor {
         }
     }
 
-    private fun copyExif(
+    private fun readExif(
         context: Context,
         source: Source,
-        output: File,
-    ) {
+    ): Map<String, String>? {
         val sourceExif =
             try {
                 when (source) {
                     is Source.File -> ExifInterface(source.file.absolutePath)
                     is Source.Uri ->
                         context.contentResolver.openInputStream(source.uri).use { input ->
-                            if (input == null) return
+                            if (input == null) return null
                             ExifInterface(input)
                         }
                     is Source.Bytes -> ExifInterface(ByteArrayInputStream(source.bytes))
                 }
             } catch (_: IOException) {
                 // Formats without readable EXIF should still be compressible.
-                return
+                return null
             }
-        val outputExif = ExifInterface(output.absolutePath)
         val tags =
             arrayOf(
                 ExifInterface.TAG_MAKE,
@@ -669,9 +731,19 @@ public object ImageCompressor {
                 ExifInterface.TAG_GPS_LONGITUDE,
                 ExifInterface.TAG_GPS_LONGITUDE_REF,
             )
-        for (tag in tags) {
-            sourceExif.getAttribute(tag)?.let { outputExif.setAttribute(tag, it) }
+        return buildMap {
+            for (tag in tags) {
+                sourceExif.getAttribute(tag)?.let { put(tag, it) }
+            }
         }
+    }
+
+    private fun writeExif(
+        attributes: Map<String, String>,
+        output: File,
+    ) {
+        val outputExif = ExifInterface(output.absolutePath)
+        for ((tag, value) in attributes) outputExif.setAttribute(tag, value)
         // ImageDecoder applies the source orientation to pixels; retaining its EXIF orientation
         // would cause viewers to rotate the already-oriented output again.
         outputExif.setAttribute(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL.toString())

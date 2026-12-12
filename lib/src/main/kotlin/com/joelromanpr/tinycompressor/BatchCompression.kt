@@ -25,6 +25,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,6 +68,9 @@ internal fun batchCompressionFlow(
                                         if (destination is Destination.Cache) pendingCacheFiles.add(result.file)
                                         BatchItemResult.Success(index, result)
                                     } catch (cancelled: CancellationException) {
+                                        // A cancelled child alone would silently drop this item. Propagate
+                                        // item cancellation, but leave collector-driven shutdown alone.
+                                        if (isActive) this@coroutineScope.cancel(cancelled)
                                         throw cancelled
                                     } catch (failure: Exception) {
                                         BatchItemResult.Failure(index, failure)

@@ -18,6 +18,8 @@ package com.joelromanpr.tinycompressor
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.net.Uri
+import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.flow.last
@@ -56,6 +58,47 @@ public class CompressionConstraintsInstrumentedTest {
                 assertTrue(result.outputBytes <= reference.size)
             } finally {
                 result.file.delete()
+            }
+        }
+
+    @Test
+    public fun qualitySearchReadsUriExifOnceAndSkipsItWhenNoCandidateFits(): Unit =
+        runBlocking {
+            val uri = Uri.parse("content://com.joelromanpr.tinycompressor.test.result-image/exif")
+            val source = Source.Uri(uri)
+
+            fun opens(): Int =
+                requireNotNull(context.contentResolver.query(uri, arrayOf("opens"), null, null, null)).use {
+                    check(it.moveToFirst())
+                    it.getInt(0)
+                }
+
+            // Measure the decoder's own opens and derive a budget for this device's JPEG encoder.
+            val start = opens()
+            val reference = ImageCompressor.compressToByteArray(context, source, Options(quality = 80, keepExif = false))
+            val decodeOpens = opens() - start
+            assertTrue(decodeOpens > 0)
+
+            val budget = reference.size.toLong()
+            val options = Options(quality = 95, maxBytes = budget, keepExif = true)
+            val constraints = CompressionConstraints(minQuality = 50, minWidth = 320, minHeight = 240)
+            val beforeSearch = opens()
+            val result = ImageCompressor.compressWithResult(context, source, options, constraints)
+            try {
+                assertTrue(requireNotNull(result.appliedQuality) in constraints.minQuality until options.quality)
+                assertTrue(result.file.length() <= budget)
+                assertEquals("Test Camera", ExifInterface(result.file).getAttribute(ExifInterface.TAG_MAKE))
+                assertEquals(decodeOpens + 1, opens() - beforeSearch)
+            } finally {
+                result.file.delete()
+            }
+
+            val beforeFailure = opens()
+            try {
+                ImageCompressor.compressToByteArray(context, source, options.copy(maxBytes = 1), constraints)
+                fail("No JPEG can fit in one byte")
+            } catch (_: IOException) {
+                assertEquals(decodeOpens, opens() - beforeFailure)
             }
         }
 
@@ -122,18 +165,18 @@ public class CompressionConstraintsInstrumentedTest {
                 assertTrue(expected.message.orEmpty().contains("minimum"))
             }
         }
+}
 
-    private fun noisyImage(): ByteArray {
-        val random = Random(407)
-        val bitmap = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888)
-        return try {
-            bitmap.setPixels(IntArray(320 * 240) { random.nextInt() or (0xff shl 24) }, 0, 320, 0, 0, 320, 240)
-            ByteArrayOutputStream().use { output ->
-                check(bitmap.compress(Bitmap.CompressFormat.JPEG, 100, output))
-                output.toByteArray()
-            }
-        } finally {
-            bitmap.recycle()
+internal fun noisyImage(): ByteArray {
+    val random = Random(407)
+    val bitmap = Bitmap.createBitmap(320, 240, Bitmap.Config.ARGB_8888)
+    return try {
+        bitmap.setPixels(IntArray(320 * 240) { random.nextInt() or (0xff shl 24) }, 0, 320, 0, 0, 320, 240)
+        ByteArrayOutputStream().use { output ->
+            check(bitmap.compress(Bitmap.CompressFormat.JPEG, 100, output))
+            output.toByteArray()
         }
+    } finally {
+        bitmap.recycle()
     }
 }

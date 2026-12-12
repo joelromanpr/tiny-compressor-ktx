@@ -15,6 +15,7 @@
  */
 package com.joelromanpr.tinycompressor
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
@@ -93,6 +94,88 @@ public class BatchCompressionTest {
                 assertTrue(events.all { it.total == 5 })
                 assertEquals(2, maximumActive.get())
                 assertEquals(0, active.get())
+            }
+        }
+
+    @Test
+    public fun `item cancellation aborts the list and cleans earlier results`(): Unit =
+        runBlocking {
+            withTimeout(10_000) {
+                val output = result(0)
+                val delivered = CompletableDeferred<Unit>()
+                val progress =
+                    batchCompressionFlow(sources(2), Destination.Cache(), concurrency = 1) { source ->
+                        if ((source as Source.Bytes).bytes.single().toInt() == 0) return@batchCompressionFlow output
+                        delivered.await()
+                        throw CancellationException("Input cancelled")
+                    }.onEach { delivered.complete(Unit) }
+
+                val failure = runCatching { collectBatchResults(progress, Destination.Cache()) }.exceptionOrNull()
+                assertTrue(failure is CancellationException)
+                assertEquals("Input cancelled", failure?.message)
+                assertFalse(output.file.exists())
+            }
+        }
+
+    @Test
+    public fun `item cancellation stops a sibling worker`(): Unit =
+        runBlocking {
+            withTimeout(10_000) {
+                val started = CompletableDeferred<Unit>()
+                val stopped = CompletableDeferred<Unit>()
+                val progress =
+                    batchCompressionFlow(sources(2), Destination.Cache(), concurrency = 2) { source ->
+                        if ((source as Source.Bytes).bytes.single().toInt() == 0) {
+                            started.await()
+                            throw CancellationException("Input cancelled")
+                        }
+                        try {
+                            started.complete(Unit)
+                            awaitCancellation()
+                        } finally {
+                            stopped.complete(Unit)
+                        }
+                    }
+
+                val failure = runCatching { progress.toList() }.exceptionOrNull()
+                assertTrue(failure is CancellationException)
+                assertEquals("Input cancelled", failure?.message)
+                assertTrue(stopped.isCompleted)
+            }
+        }
+
+    @Test
+    public fun `stopping a worker preserves the collector's reason for stopping`(): Unit =
+        runBlocking {
+            withTimeout(10_000) {
+                for (takeOne in listOf(true, false)) {
+                    val output = result(if (takeOne) 0 else 1)
+                    val started = CompletableDeferred<Unit>()
+                    val progress =
+                        batchCompressionFlow(sources(2), Destination.Cache(), concurrency = 2) { source ->
+                            if ((source as Source.Bytes).bytes.single().toInt() == 0) {
+                                started.complete(Unit)
+                                awaitCancellation()
+                            }
+                            started.await()
+                            output
+                        }
+
+                    if (takeOne) {
+                        assertEquals(
+                            1,
+                            progress
+                                .take(1)
+                                .single()
+                                .item.index,
+                        )
+                    } else {
+                        val failure = runCatching { progress.collect { throw IOException("Collector failed") } }.exceptionOrNull()
+                        assertTrue(failure is IOException)
+                        assertEquals("Collector failed", failure?.message)
+                    }
+                    assertTrue(output.file.exists())
+                }
             }
         }
 

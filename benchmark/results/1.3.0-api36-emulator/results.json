@@ -1,0 +1,721 @@
+{
+  "schemaVersion": 1,
+  "revision": "fa61cbc4ebe02d2c4b9122e7f04b61b689eb8ca5",
+  "libraryVersion": "1.3.0",
+  "device": {
+    "manufacturer": "Google",
+    "model": "sdk_gphone64_arm64",
+    "api": 36,
+    "fingerprint": "google\/sdk_gphone64_arm64\/emu64a:16\/BE2A.250530.026.F3\/13894323:userdebug\/dev-keys",
+    "abis": [
+      "arm64-v8a"
+    ]
+  },
+  "iterations": 5,
+  "warmups": 2,
+  "buildType": "debug",
+  "results": [
+    {
+      "fixture": "earth-photo",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "platform-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 188643,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        63.315125,
+        63.58775,
+        65.815334,
+        63.84875,
+        63.107834
+      ],
+      "medianMs": 63.58775,
+      "p90Ms": 65.815334,
+      "memory": {
+        "processPssBeforeKiB": 61737,
+        "processPssAfterKiB": 61747,
+        "observedProcessPssMaxKiB": 67804,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 36.79036906371367,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "earth-photo",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "library-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 188643,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        81.672459,
+        66.716917,
+        72.902083,
+        90.705417,
+        76.965583
+      ],
+      "medianMs": 76.965583,
+      "p90Ms": 90.705417,
+      "memory": {
+        "processPssBeforeKiB": 39422,
+        "processPssAfterKiB": 39578,
+        "observedProcessPssMaxKiB": 46854,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 36.79036906371367,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "earth-photo",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "library-100kb",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 91932,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": true,
+      "durationMs": [
+        94.392625,
+        136.023125,
+        95.205334,
+        88.257834,
+        85.5955
+      ],
+      "medianMs": 94.392625,
+      "p90Ms": 136.023125,
+      "memory": {
+        "processPssBeforeKiB": 39310,
+        "processPssAfterKiB": 39590,
+        "observedProcessPssMaxKiB": 48374,
+        "sampleIntervalMs": 25,
+        "samples": 5
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 32.46810816242072,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "earth-webp",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "platform-fixed",
+      "requestedFormat": "WEBP",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 142210,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/webp",
+      "targetMet": null,
+      "durationMs": [
+        193.236251,
+        143.097834,
+        148.109584,
+        134.615417,
+        146.024375
+      ],
+      "medianMs": 146.024375,
+      "p90Ms": 193.236251,
+      "memory": {
+        "processPssBeforeKiB": 39353,
+        "processPssAfterKiB": 39385,
+        "observedProcessPssMaxKiB": 51029,
+        "sampleIntervalMs": 25,
+        "samples": 7
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 37.46174265531002,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "earth-webp",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "library-fixed",
+      "requestedFormat": "WEBP",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 142210,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/webp",
+      "targetMet": null,
+      "durationMs": [
+        153.487667,
+        184.496041,
+        142.383042,
+        137.3215,
+        139.597625
+      ],
+      "medianMs": 142.383042,
+      "p90Ms": 184.496041,
+      "memory": {
+        "processPssBeforeKiB": 39498,
+        "processPssAfterKiB": 39538,
+        "observedProcessPssMaxKiB": 51198,
+        "sampleIntervalMs": 25,
+        "samples": 7
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 37.46174265531002,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "earth-webp",
+      "inputSha256": "cb4c3d2da98ee72130ebfd2ea472fc84ede6726002c2a8c9cabd86e4deea9f0f",
+      "inputBytes": 1915552,
+      "engine": "library-100kb",
+      "requestedFormat": "WEBP",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 89564,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/webp",
+      "targetMet": true,
+      "durationMs": [
+        386.482542,
+        390.215208,
+        339.179167,
+        291.287791,
+        363.630001
+      ],
+      "medianMs": 363.630001,
+      "p90Ms": 390.215208,
+      "memory": {
+        "processPssBeforeKiB": 39397,
+        "processPssAfterKiB": 39677,
+        "observedProcessPssMaxKiB": 55077,
+        "sampleIntervalMs": 25,
+        "samples": 12
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 34.48163921802624,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "screenshot",
+      "inputSha256": "4dcddf55c4af4e1bf8afc2c722cab5d7e9d3d4c2925ad2b473e52c188297edad",
+      "inputBytes": 69745,
+      "engine": "platform-fixed",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 23906,
+      "outputWidth": 720,
+      "outputHeight": 1280,
+      "outputMime": "image\/png",
+      "targetMet": null,
+      "durationMs": [
+        64.644959,
+        55.061916,
+        52.417833,
+        54.048541,
+        61.220875
+      ],
+      "medianMs": 55.061916,
+      "p90Ms": 64.644959,
+      "memory": {
+        "processPssBeforeKiB": 39478,
+        "processPssAfterKiB": 39550,
+        "observedProcessPssMaxKiB": 43318,
+        "sampleIntervalMs": 25,
+        "samples": 5
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 720,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "screenshot",
+      "inputSha256": "4dcddf55c4af4e1bf8afc2c722cab5d7e9d3d4c2925ad2b473e52c188297edad",
+      "inputBytes": 69745,
+      "engine": "library-fixed",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 23906,
+      "outputWidth": 720,
+      "outputHeight": 1280,
+      "outputMime": "image\/png",
+      "targetMet": null,
+      "durationMs": [
+        53.039666,
+        57.563833,
+        55.623208,
+        56.525042,
+        61.232292
+      ],
+      "medianMs": 56.525042,
+      "p90Ms": 61.232292,
+      "memory": {
+        "processPssBeforeKiB": 39590,
+        "processPssAfterKiB": 39618,
+        "observedProcessPssMaxKiB": 43354,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 720,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "screenshot",
+      "inputSha256": "4dcddf55c4af4e1bf8afc2c722cab5d7e9d3d4c2925ad2b473e52c188297edad",
+      "inputBytes": 69745,
+      "engine": "library-100kb",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 23906,
+      "outputWidth": 720,
+      "outputHeight": 1280,
+      "outputMime": "image\/png",
+      "targetMet": true,
+      "durationMs": [
+        54.193917,
+        56.265291,
+        54.194375,
+        99.543583,
+        56.45475
+      ],
+      "medianMs": 56.265291,
+      "p90Ms": 99.543583,
+      "memory": {
+        "processPssBeforeKiB": 39994,
+        "processPssAfterKiB": 39622,
+        "observedProcessPssMaxKiB": 43310,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 720,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "transparent",
+      "inputSha256": "a2174d3a343e67587fd47a178bfe10382907eb3b00b906df24df200bd195f2d3",
+      "inputBytes": 92631,
+      "engine": "platform-fixed",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 74608,
+      "outputWidth": 1280,
+      "outputHeight": 853,
+      "outputMime": "image\/png",
+      "targetMet": null,
+      "durationMs": [
+        57.24025,
+        71.402792,
+        65.554625,
+        58.464542,
+        57.652792
+      ],
+      "medianMs": 58.464542,
+      "p90Ms": 71.402792,
+      "memory": {
+        "processPssBeforeKiB": 39834,
+        "processPssAfterKiB": 39402,
+        "observedProcessPssMaxKiB": 43998,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 853
+      }
+    },
+    {
+      "fixture": "transparent",
+      "inputSha256": "a2174d3a343e67587fd47a178bfe10382907eb3b00b906df24df200bd195f2d3",
+      "inputBytes": 92631,
+      "engine": "library-fixed",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 74608,
+      "outputWidth": 1280,
+      "outputHeight": 853,
+      "outputMime": "image\/png",
+      "targetMet": null,
+      "durationMs": [
+        62.234833,
+        71.673458,
+        71.062834,
+        78.527584,
+        61.308333
+      ],
+      "medianMs": 71.062834,
+      "p90Ms": 78.527584,
+      "memory": {
+        "processPssBeforeKiB": 39630,
+        "processPssAfterKiB": 39666,
+        "observedProcessPssMaxKiB": 44090,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 853
+      }
+    },
+    {
+      "fixture": "transparent",
+      "inputSha256": "a2174d3a343e67587fd47a178bfe10382907eb3b00b906df24df200bd195f2d3",
+      "inputBytes": 92631,
+      "engine": "library-100kb",
+      "requestedFormat": "PNG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 74608,
+      "outputWidth": 1280,
+      "outputHeight": 853,
+      "outputMime": "image\/png",
+      "targetMet": true,
+      "durationMs": [
+        62.924625,
+        64.162708,
+        60.863708,
+        60.7015,
+        60.409959
+      ],
+      "medianMs": 60.863708,
+      "p90Ms": 64.162708,
+      "memory": {
+        "processPssBeforeKiB": 39586,
+        "processPssAfterKiB": 39822,
+        "observedProcessPssMaxKiB": 44042,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": null,
+        "identicalRgbOverWhite": true,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 853
+      }
+    },
+    {
+      "fixture": "panorama",
+      "inputSha256": "4af99fb45207353de02bb0ab1615dd349ed39dbafa6fdcaa81e075840b75b1d8",
+      "inputBytes": 176072,
+      "engine": "platform-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 14971,
+      "outputWidth": 1280,
+      "outputHeight": 128,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        4.322875,
+        4.531334,
+        4.485791,
+        4.326834,
+        4.104375
+      ],
+      "medianMs": 4.326834,
+      "p90Ms": 4.531334,
+      "memory": {
+        "processPssBeforeKiB": 39550,
+        "processPssAfterKiB": 39574,
+        "observedProcessPssMaxKiB": 40634,
+        "sampleIntervalMs": 25,
+        "samples": 3
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 34.77665151367129,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 128
+      }
+    },
+    {
+      "fixture": "panorama",
+      "inputSha256": "4af99fb45207353de02bb0ab1615dd349ed39dbafa6fdcaa81e075840b75b1d8",
+      "inputBytes": 176072,
+      "engine": "library-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 14971,
+      "outputWidth": 1280,
+      "outputHeight": 128,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        5.189083,
+        4.898125,
+        4.750917,
+        5.207083,
+        5.037958
+      ],
+      "medianMs": 5.037958,
+      "p90Ms": 5.207083,
+      "memory": {
+        "processPssBeforeKiB": 39642,
+        "processPssAfterKiB": 39674,
+        "observedProcessPssMaxKiB": 40678,
+        "sampleIntervalMs": 25,
+        "samples": 3
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 34.77665151367129,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 128
+      }
+    },
+    {
+      "fixture": "panorama",
+      "inputSha256": "4af99fb45207353de02bb0ab1615dd349ed39dbafa6fdcaa81e075840b75b1d8",
+      "inputBytes": 176072,
+      "engine": "library-100kb",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 14971,
+      "outputWidth": 1280,
+      "outputHeight": 128,
+      "outputMime": "image\/jpeg",
+      "targetMet": true,
+      "durationMs": [
+        5.383,
+        4.699417,
+        4.700958,
+        4.96975,
+        4.913959
+      ],
+      "medianMs": 4.913959,
+      "p90Ms": 5.383,
+      "memory": {
+        "processPssBeforeKiB": 39730,
+        "processPssAfterKiB": 39790,
+        "observedProcessPssMaxKiB": 40622,
+        "sampleIntervalMs": 25,
+        "samples": 3
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 34.77665151367129,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 128
+      }
+    },
+    {
+      "fixture": "rotated-photo",
+      "inputSha256": "1cdc4a6b0f2decd3baa714a59fded164beb9f9ac2b09a74ae0b4fde6b1ab859c",
+      "inputBytes": 1915578,
+      "engine": "platform-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 188808,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        63.086834,
+        62.227458,
+        62.478084,
+        65.257667,
+        63.429916
+      ],
+      "medianMs": 63.086834,
+      "p90Ms": 65.257667,
+      "memory": {
+        "processPssBeforeKiB": 39602,
+        "processPssAfterKiB": 39630,
+        "observedProcessPssMaxKiB": 46982,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 36.79753100636078,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "rotated-photo",
+      "inputSha256": "1cdc4a6b0f2decd3baa714a59fded164beb9f9ac2b09a74ae0b4fde6b1ab859c",
+      "inputBytes": 1915578,
+      "engine": "library-fixed",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": null,
+      "outputBytes": 188808,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": null,
+      "durationMs": [
+        61.0575,
+        63.253709,
+        70.983958,
+        62.740083,
+        59.619584
+      ],
+      "medianMs": 62.740083,
+      "p90Ms": 70.983958,
+      "memory": {
+        "processPssBeforeKiB": 39630,
+        "processPssAfterKiB": 39662,
+        "observedProcessPssMaxKiB": 46754,
+        "sampleIntervalMs": 25,
+        "samples": 4
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 36.79753100636078,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    },
+    {
+      "fixture": "rotated-photo",
+      "inputSha256": "1cdc4a6b0f2decd3baa714a59fded164beb9f9ac2b09a74ae0b4fde6b1ab859c",
+      "inputBytes": 1915578,
+      "engine": "library-100kb",
+      "requestedFormat": "JPEG",
+      "requestedQuality": 80,
+      "maxWidth": 1280,
+      "maxHeight": 1280,
+      "maxBytes": 100000,
+      "outputBytes": 92122,
+      "outputWidth": 1280,
+      "outputHeight": 1280,
+      "outputMime": "image\/jpeg",
+      "targetMet": true,
+      "durationMs": [
+        85.011666,
+        85.992291,
+        91.91325,
+        88.288833,
+        89.076708
+      ],
+      "medianMs": 88.288833,
+      "p90Ms": 91.91325,
+      "memory": {
+        "processPssBeforeKiB": 39690,
+        "processPssAfterKiB": 39974,
+        "observedProcessPssMaxKiB": 54418,
+        "sampleIntervalMs": 25,
+        "samples": 6
+      },
+      "quality": {
+        "rgbPsnrDbOverWhite": 32.46301719993752,
+        "identicalRgbOverWhite": false,
+        "alphaMeanAbsoluteError": 0,
+        "referenceWidth": 1280,
+        "referenceHeight": 1280
+      }
+    }
+  ]
+}

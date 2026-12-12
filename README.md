@@ -23,16 +23,16 @@ Recorded from the real demo on an emulator. Sample photograph: NASA/Apollo 17 cr
 
 ## Install
 
-Add `google()` and `mavenCentral()` to your dependency repositories, then:
+Add `google()` and `mavenCentral()` to your repositories and include the library in your app module.
 
 ```kotlin
 // app/build.gradle.kts
 dependencies {
-    implementation("io.github.joelromanpr:tiny-compressor-ktx:1.2.1")
+    implementation("io.github.joelromanpr:tiny-compressor-ktx:1.3.0")
 }
 ```
 
-[Release notes](https://github.com/joelromanpr/tiny-compressor-ktx/releases/tag/v1.2.1) · [Try the demo APK](https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.2.1/tiny-compressor-demo.apk) · [Publication checks](artifacts/releases/1.2.1/verification.json)
+[Release notes](https://github.com/joelromanpr/tiny-compressor-ktx/releases/tag/v1.3.0) · [Try the demo APK](https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.3.0/tiny-compressor-demo.apk) · [Publication checks](artifacts/releases/1.3.0/verification.json)
 
 ## Prepare an image
 
@@ -98,15 +98,19 @@ These floors apply to the oriented output. The compressor never enlarges a small
 
 ## Compress several images
 
-Batch compression uses a fixed number of workers, with `concurrency = 1` by default. Each item yields a success or a recoverable failure; one failed image does not stop the others.
+Batch compression uses a fixed number of workers, with `concurrency = 1` by default. Each item yields a success or a recoverable failure. One failed image does not stop the others.
+
+In this gallery example, each photo gets its own 500,000-byte budget. A thumbnail smaller than 480 pixels on either side returns a failure at its input index. Omit `constraints` to compress without minimum quality or dimensions.
 
 ```kotlin
 import com.joelromanpr.tinycompressor.BatchItemResult
+import com.joelromanpr.tinycompressor.CompressionConstraints
 
 val items = ImageCompressor.compressBatch(
     context,
     sources = pickedImages.map { Source.Uri(it) },
     options = Options.forUpload(maxBytes = 500_000),
+    constraints = CompressionConstraints(minWidth = 480, minHeight = 480, minQuality = 65),
     concurrency = 2,
 )
 for (item in items) {
@@ -117,21 +121,7 @@ for (item in items) {
 }
 ```
 
-The returned list follows input order. For results as they finish, collect `compressBatchAsFlow`; each `BatchProgress` contains `completed`, `total`, and the `item` with its zero-based input index. Counts include failures. An empty batch emits no events.
-
-Starting in 1.3.0, both batch APIs accept `constraints`. For example, a gallery can require at least 480 pixels on each side and a minimum JPEG quality of 65. Each photo gets its own 500,000-byte budget. A thumbnail that falls below the minimum returns a failure at its input index while the remaining photos continue.
-
-```kotlin
-import com.joelromanpr.tinycompressor.CompressionConstraints
-
-val items = ImageCompressor.compressBatch(
-    context,
-    sources = pickedImages.map { Source.Uri(it) },
-    options = Options.forUpload(maxBytes = 500_000),
-    constraints = CompressionConstraints(minWidth = 480, minHeight = 480, minQuality = 65),
-    concurrency = 2,
-)
-```
+The returned list follows input order. For results as they finish, pass the same arguments to `compressBatchAsFlow`. Each `BatchProgress` contains `completed`, `total`, and the `item` with its zero-based input index. Counts include failures. An empty batch emits no events.
 
 Keep sources valid and unchanged until work finishes. A single `Destination.File` is rejected for multiple inputs. Cancellation and fatal errors abort the batch rather than becoming item failures. Generated cache files not delivered to the caller are cleaned up; files already emitted by the flow remain the caller's responsibility. The suspending list call cleans generated outputs if it cannot return the complete list. Explicit caller-owned destination files are never deleted on cancellation.
 
@@ -158,13 +148,15 @@ Cache extensions match the resolved format. For `Destination.File`, use a matchi
 
 ## Measurements and demo
 
-The [benchmark methodology](benchmark/README.md) explains timing, memory, visual-error metrics, and footprint measurements. Recorded 1.2.0 baseline: [compression table](benchmark/results/1.2.0-api36-emulator/summary.md), [raw samples](benchmark/results/1.2.0-api36-emulator/results.json), and [dependency footprint](benchmark/results/1.2.0-api36-emulator/dependency-footprint.json). The [1.1.0 baseline](benchmark/results/1.1.0-api36-emulator/README.md) is retained separately.
+[1.3.0 results](benchmark/results/1.3.0-api36-emulator/summary.md) · [Raw samples](benchmark/results/1.3.0-api36-emulator/results.json) · [Dependency footprint](benchmark/results/1.3.0-api36-emulator/dependency-footprint.json) · [Methodology](benchmark/README.md)
 
-The measurements cover 1.2.0 and its [byte-identical 1.2.1 library](artifacts/releases/1.2.1/verification.json). Version 1.3.0 changes how the encoder buffers and checks output sizes. Its performance has not been benchmarked here.
+All six images in the size-limited run fit within 100,000 bytes. The rotated JPEG was the largest at 92,122 bytes. See the [run details](benchmark/results/1.3.0-api36-emulator/README.md) for the device, options and source revision.
 
-The recorded runs use an emulator; timings do not establish physical-device performance. PSNR is compared at each output's dimensions and does not count detail lost by downscaling. Sampled process PSS is not a guaranteed peak or per-operation allocation count. The footprint comparison disables shrinking and includes transitive dependencies; it does not predict R8, installed size, or Play download size.
+These single-image runs used an API 36 emulator. Timings can vary on physical devices. PSNR compares images at the output dimensions and excludes detail lost by downscaling. Sampled process memory includes the whole app and can miss short-lived peaks. The footprint comparison includes transitive dependencies with shrinking disabled.
 
-Open the repository in Android Studio and run `demo` on Android 9 or newer, or install the [debug-signed demo APK](https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.2.1/tiny-compressor-demo.apk). The demo includes a sample image, format/size controls, before/after comparison, and cancellation.
+Earlier measurements are available for [1.2.0](benchmark/results/1.2.0-api36-emulator/README.md) and [1.1.0](benchmark/results/1.1.0-api36-emulator/README.md).
+
+Open the repository in Android Studio and run `demo` on Android 9 or newer, or install the [debug-signed demo APK](https://github.com/joelromanpr/tiny-compressor-ktx/releases/download/v1.3.0/tiny-compressor-demo.apk). The demo includes a sample image, format/size controls, before/after comparison, and cancellation.
 
 ## Contribute
 

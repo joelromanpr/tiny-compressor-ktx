@@ -5,6 +5,7 @@ Prepare Android images for upload with Kotlin coroutines. Set a file-size limit,
 [![Maven Central](https://img.shields.io/maven-central/v/io.github.joelromanpr/tiny-compressor-ktx.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/io.github.joelromanpr/tiny-compressor-ktx)
 [![Build](https://github.com/joelromanpr/tiny-compressor-ktx/actions/workflows/build_test_publish.yml/badge.svg?branch=main)](https://github.com/joelromanpr/tiny-compressor-ktx/actions/workflows/build_test_publish.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-30363D?logo=githubsponsors&logoColor=EA4AAA)](https://github.com/sponsors/joelromanpr)
 
 ```kotlin
 val result = ImageCompressor.compressWithResult(
@@ -165,6 +166,12 @@ Open the repository in Android Studio and run `demo` on Android 9 or newer, or i
 ```
 
 CI checks builds, formatting, JVM tests, and Android device tests on API 28, 30, and 36. See [CONTRIBUTING.md](CONTRIBUTING.md), the [roadmap](ROADMAP.md), and [CHANGELOG.md](CHANGELOG.md). Reports with a reproducible image, options, Android version, and actual output help us fix image-specific bugs.
+
+## Sponsorship
+
+Your support helps me test how Tiny Compressor handles rotated photos, transparent images, and strict upload limits across Android versions.
+
+**[Sponsor monthly](https://github.com/sponsors/joelromanpr)** · [Give once](https://github.com/sponsors/joelromanpr?frequency=one-time)
 
 ## License
 
